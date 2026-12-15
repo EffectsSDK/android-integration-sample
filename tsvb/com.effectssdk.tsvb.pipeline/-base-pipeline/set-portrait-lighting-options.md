@@ -7,9 +7,9 @@ open fun [setPortraitLightingOptions](set-portrait-lighting-options.md)(options:
 
 Set portrait lighting options.
 
-Options see in [PortraitLightingOptions](../-portrait-lighting-options/index.md). Every field of [options](set-portrait-lighting-options.md) is applied, so the fields you leave out fall back to their defaults instead of keeping their current values.
+Options see in [PortraitLightingOptions](../-portrait-lighting-options/index.md). Every field is set: to change one, pass a copy of [getPortraitLightingOptions](get-portrait-lighting-options.md) with it changed. Values are clamped into 0..1; a non-finite value is ignored (that field keeps its value).
 
-Works only if portrait lighting is enabled. See [enablePortraitLighting](enable-portrait-lighting.md).
+The options keep their values while portrait lighting is disabled. See [enablePortraitLighting](enable-portrait-lighting.md).
 
 #### Parameters
 

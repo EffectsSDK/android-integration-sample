@@ -3,11 +3,22 @@
 # getSharpeningStrength
 
 [androidJvm]\
-open fun [getSharpeningStrength](get-sharpening-strength.md)(): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html)
+open fun [~~getSharpeningStrength~~](get-sharpening-strength.md)(): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html)
+
+---
+
+### Deprecated
+
+Use getSharpeningPower().
+
+#### Replace with
+
+```kotlin
+getSharpeningPower()
+```
+---
 
 Return current sharpening strength.
-
-Additional info [setSharpeningStrength](set-sharpening-strength.md)
 
 #### Return
 

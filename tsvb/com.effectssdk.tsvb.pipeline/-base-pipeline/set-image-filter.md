@@ -3,7 +3,15 @@
 # setImageFilter
 
 [androidJvm]\
-open fun [setImageFilter](set-image-filter.md)(filter: [CubeImageFilter](../../com.effectssdk.tsvb.models/-cube-image-filter/index.md))
+open fun [~~setImageFilter~~](set-image-filter.md)(filter: [CubeImageFilter](../../com.effectssdk.tsvb.models/-cube-image-filter/index.md))
+
+---
+
+### Deprecated
+
+Use enableColorCorrectionWithLutData() or enableColorCorrectionWithLutFile().
+
+---
 
 Set custom cube image filter.
 

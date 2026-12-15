@@ -3,7 +3,15 @@
 # getMode
 
 [androidJvm]\
-abstract fun [getMode](get-mode.md)(): [PipelineMode](../-pipeline-mode/index.md)
+abstract fun [~~getMode~~](get-mode.md)(): [PipelineMode](../-pipeline-mode/index.md)
+
+---
+
+### Deprecated
+
+Use isBlurBackgroundEnabled() and isReplaceBackgroundEnabled(); blur and replacement may be on together.
+
+---
 
 Return current pipeline mode.
 

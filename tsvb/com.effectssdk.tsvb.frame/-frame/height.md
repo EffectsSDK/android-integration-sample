@@ -1,6 +1,0 @@
-//[tsvb](../../../index.md)/[com.effectssdk.tsvb.frame](../index.md)/[Frame](index.md)/[height](height.md)
-
-# height
-
-[androidJvm]\
-abstract fun [height](height.md)(): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html)

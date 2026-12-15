@@ -3,7 +3,15 @@
 # getSegmentationGap
 
 [androidJvm]\
-open fun [getSegmentationGap](get-segmentation-gap.md)(): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html)
+open fun [~~getSegmentationGap~~](get-segmentation-gap.md)(): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html)
+
+---
+
+### Deprecated
+
+Segmentation runs on every frame; the gap has no effect.
+
+---
 
 Return current segmentation gap.
 

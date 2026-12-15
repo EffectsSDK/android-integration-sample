@@ -3,7 +3,15 @@
 # setMode
 
 [androidJvm]\
-abstract fun [setMode](set-mode.md)(mode: [PipelineMode](../-pipeline-mode/index.md))
+abstract fun [~~setMode~~](set-mode.md)(mode: [PipelineMode](../-pipeline-mode/index.md))
+
+---
+
+### Deprecated
+
+Use enableBlurBackground() / disableBlurBackground() and enableReplaceBackground() / disableReplaceBackground(); for PipelineMode.REMOVE, replacement with setBackground(null).
+
+---
 
 Set background mode for pipeline.
 

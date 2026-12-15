@@ -3,13 +3,31 @@
 # enableNoiseSuppression
 
 [androidJvm]\
-open fun [enableNoiseSuppression](enable-noise-suppression.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html))
+abstract fun [enableNoiseSuppression](enable-noise-suppression.md)(): [PipelineError](../-pipeline-error/index.md)
+
+Enable noise suppression: freezes sensor noise, weaker where the scene moves. Works together with any other effect.
+
+#### Return
+
+[PipelineError.OK](../-pipeline-error/-o-k/index.md), or why the effect is not enabled.
+
+[androidJvm]\
+open fun [~~enableNoiseSuppression~~](enable-noise-suppression.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)): [Any](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html)
+
+---
+
+### Deprecated
+
+Use enableNoiseSuppression() and disableNoiseSuppression().
+
+#### Replace with
+
+```kotlin
+if (enable) enableNoiseSuppression() else disableNoiseSuppression()
+```
+---
 
 Enable\disable noise suppression.
-
-Freezes sensor noise by blending every frame with the previous result, weaker where the scene moves.
-
-Independent of [setColorCorrectionMode](set-color-correction-mode.md): it runs before the colors are touched, so the noise is gone before low light or color correction amplifies it.
 
 #### Parameters
 

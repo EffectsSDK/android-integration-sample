@@ -7,9 +7,9 @@ open fun [setColorCorrectionConfig](set-color-correction-config.md)(config: [Col
 
 Set color correction config.
 
-Options see in [ColorCorrectionConfig](../-color-correction-config/index.md). Every field of [config](set-color-correction-config.md) is applied, so the fields you leave out fall back to their defaults instead of keeping their current values.
+Options see in [ColorCorrectionConfig](../-color-correction-config/index.md).
 
-Works only if color correction is set to [ColorCorrectionMode.COLOR_CORRECTION_MODE](../-color-correction-mode/-c-o-l-o-r_-c-o-r-r-e-c-t-i-o-n_-m-o-d-e/index.md). See [setColorCorrectionMode](set-color-correction-mode.md).
+Kept while color correction is disabled. See [enableColorCorrection](enable-color-correction.md). Values out of their ranges are clamped; a non-finite one is ignored (that field keeps its value).
 
 #### Parameters
 

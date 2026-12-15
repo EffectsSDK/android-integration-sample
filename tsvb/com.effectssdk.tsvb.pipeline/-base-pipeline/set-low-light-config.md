@@ -3,11 +3,24 @@
 # setLowLightConfig
 
 [androidJvm]\
-open fun [setLowLightConfig](set-low-light-config.md)(config: [LowLightConfig](../-low-light-config/index.md))
+open fun [~~setLowLightConfig~~](set-low-light-config.md)(config: [LowLightConfig](../-low-light-config/index.md))
+
+---
+
+### Deprecated
+
+Use setLowLightAdjustmentPower().
+
+#### Replace with
+
+```kotlin
+setLowLightAdjustmentPower(config.power)
+```
+---
 
 Set low light effect config.
 
-Options see in [LowLightConfig](../-low-light-config/index.md). Every field of [config](set-low-light-config.md) is applied, so the fields you leave out fall back to their defaults instead of keeping their current values.
+Options see in [LowLightConfig](../-low-light-config/index.md).
 
 Works only if color correction is set to [ColorCorrectionMode.LOW_LIGHT_MODE](../-color-correction-mode/-l-o-w_-l-i-g-h-t_-m-o-d-e/index.md). See [setColorCorrectionMode](set-color-correction-mode.md).
 

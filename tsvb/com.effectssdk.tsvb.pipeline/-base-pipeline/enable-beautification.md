@@ -3,7 +3,29 @@
 # enableBeautification
 
 [androidJvm]\
-open fun [enableBeautification](enable-beautification.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html))
+abstract fun [enableBeautification](enable-beautification.md)(): [PipelineError](../-pipeline-error/index.md)
+
+Enable beautification: hides skin defects. Its level is set by [setBeautificationLevel](set-beautification-level.md).
+
+#### Return
+
+[PipelineError.OK](../-pipeline-error/-o-k/index.md), or why the effect is not enabled.
+
+[androidJvm]\
+open fun [~~enableBeautification~~](enable-beautification.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)): [Any](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html)
+
+---
+
+### Deprecated
+
+Use enableBeautification() and disableBeautification().
+
+#### Replace with
+
+```kotlin
+if (enable) enableBeautification() else disableBeautification()
+```
+---
 
 Enable\disable beautification mode.
 

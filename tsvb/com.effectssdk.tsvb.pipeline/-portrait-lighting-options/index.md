@@ -9,7 +9,7 @@ Configuration for portrait lighting.
 
 Works only if portrait lighting is enabled. See [BasePipeline.enablePortraitLighting](../-base-pipeline/enable-portrait-lighting.md).
 
-Every field is applied on each call: the ones you do not pass take the default value declared here, not the value currently set on the pipeline. To change one field and keep the rest, hold on to your own instance and copy it.
+Only the fields you pass are changed, the rest keep their current values: use named arguments or copy.
 
 ## Constructors
 

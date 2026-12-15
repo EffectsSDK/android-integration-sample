@@ -3,7 +3,15 @@
 # setColorCorrectionMode
 
 [androidJvm]\
-open fun [setColorCorrectionMode](set-color-correction-mode.md)(mode: [ColorCorrectionMode](../-color-correction-mode/index.md))
+open fun [~~setColorCorrectionMode~~](set-color-correction-mode.md)(mode: [ColorCorrectionMode](../-color-correction-mode/index.md))
+
+---
+
+### Deprecated
+
+The color effects are enabled one by one: see enableColorCorrection(), enableLowLightAdjustment(), enableNoiseSuppression().
+
+---
 
 Set color correction mode.
 

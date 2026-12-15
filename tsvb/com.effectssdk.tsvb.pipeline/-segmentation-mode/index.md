@@ -22,8 +22,8 @@ Segmentation mode for [BasePipeline](../-base-pipeline/index.md)
 | Name | Summary |
 |---|---|
 | [entries](entries.md) | [androidJvm]<br>val [entries](entries.md): [EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html)&lt;[SegmentationMode](index.md)&gt;<br>Returns a representation of an immutable list of all enum entries, in the order they're declared. |
-| [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F-1825426144) | [androidJvm]<br>val [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F-1825426144): [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
-| [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F-1825426144) | [androidJvm]<br>val [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F-1825426144): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |
+| [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774) | [androidJvm]<br>val [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774): [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
+| [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774) | [androidJvm]<br>val [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |
 
 ## Functions
 

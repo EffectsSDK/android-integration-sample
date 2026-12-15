@@ -7,7 +7,7 @@ open fun [setColorCorrectionPeriod](set-color-correction-period.md)(periodMs: [F
 
 Set time between two analyses of the frame by the color corrector.
 
-Changes only the analysis period and leaves the rest of the color correction config alone.
+Shorthand for [setColorCorrectionConfig](set-color-correction-config.md) with only the period changed.
 
 #### Parameters
 
@@ -15,4 +15,4 @@ androidJvm
 
 | | |
 |---|---|
-| periodMs | -     milliseconds between analyses. Values outside 0..5000 are clamped |
+| periodMs | -     milliseconds between analyses, clamped into 0..5000; a non-finite value is ignored |

@@ -3,11 +3,11 @@
 # setBackground
 
 [androidJvm]\
-abstract fun [setBackground](set-background.md)(bitmap: [Bitmap](https://developer.android.com/reference/kotlin/android/graphics/Bitmap.html))
+abstract fun [setBackground](set-background.md)(bitmap: [Bitmap](https://developer.android.com/reference/kotlin/android/graphics/Bitmap.html)?)
 
-Set background image for background replace option.
+Set the image of background replacement, see [enableReplaceBackground](enable-replace-background.md).
 
-Background image will be resized if actual frame size is different. Works only if replace background enabled. See [setMode](set-mode.md).
+Background image will be resized if actual frame size is different. The pipeline keeps a copy: later changes of [bitmap](set-background.md) are not seen.
 
 #### Parameters
 
@@ -15,4 +15,4 @@ androidJvm
 
 | | |
 |---|---|
-| bitmap | -     new background image |
+| bitmap | -     new background image, null for a transparent background |

@@ -7,9 +7,9 @@ data class [ColorCorrectionConfig](index.md)(val autoMode: [Boolean](https://kot
 
 Configuration for the color correction effect.
 
-Works only if color correction is set to [ColorCorrectionMode.COLOR_CORRECTION_MODE](../-color-correction-mode/-c-o-l-o-r_-c-o-r-r-e-c-t-i-o-n_-m-o-d-e/index.md). See [BasePipeline.setColorCorrectionMode](../-base-pipeline/set-color-correction-mode.md).
+Works only if color correction is enabled, see [BasePipeline.enableColorCorrection](../-base-pipeline/enable-color-correction.md). [power](power.md) also drives color grading and LUT filtering.
 
-Every field is applied on each call: the ones you do not pass take the default value declared here, not the value currently set on the pipeline. To change one field and keep the rest, hold on to your own instance and copy it.
+Only the fields you pass are changed, the rest keep their current values: use named arguments or copy.
 
 ## Constructors
 

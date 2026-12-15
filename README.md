@@ -1,211 +1,378 @@
-![Effects SDK logo](assets/Logo.png "Logo")
+![Effects SDK logo](assets/Logo.png "a title")
 
 # Android video effects SDK
 
 Add real-time AI video enhancement that makes video meeting experience more effective and comfortable to your application in a few hours.
 
-Introducing our powerful and advanced android SDK for video communication products. With our android SDK, you can now elevate your video
-conferencing experience with features like background blur, virtual background, auto-framing or smart zoom, beautification, and automatic
-color correction.
+Introducing our powerful and advanced SDK for video communication products. With our SDK, you can elevate your video
+conferencing experience with features like background blur, virtual background, auto-framing or smart zoom, beautification, portrait
+lighting, sharpening, and automatic color correction.
 
 Our background blur feature helps you maintain your privacy and professionalism during video calls by blurring out the background behind
-you. Virtual background takes it one step further by allowing you to replace your real background with a custom image or video of your
-choice.
+you. Virtual background takes it one step further by allowing you to replace your real background with a custom image of your
+choice, or with transparency.
 
 With our auto-framing or smart zoom feature, you no longer have to worry about staying in frame during your video calls. Our SDK
 automatically adjusts the camera's field of view to keep you centered in the frame, even if you move around.
 
 Our beautification feature enhances your appearance during video calls by smoothing out skin tones, removing blemishes, and adjusting
-lighting to create a more polished look. This feature is perfect for those who want to boost their confidence and create a professional
-appearance.
+lighting to create a more polished look. Portrait lighting lights up your face and darkens the background, and sharpening makes the
+picture crisper.
 
-Finally, our automatic color correction feature adjusts the camera's color settings to improve the overall image quality, even in low-light
-environments or with poor quality cameras.
+Finally, our color effects improve the overall image quality, even in low-light environments or with poor quality cameras: automatic
+color correction, color grading by a reference image, color filters (LUT), low light adjustment and noise suppression.
 
-Overall, our SDK is the perfect solution for those looking to take their video conferencing experience to the next level. With advanced
-features like background blur, virtual background, auto-framing or smart zoom, beautification, and automatic color correction, you can
-create a professional and polished appearance during your video calls. Try our android SDK today and elevate your video conferencing experience.
+[Class reference](index.md)
+
+## Requirements
+
+- Android 5.0 (API 21) or newer.
+- OpenGL ES 3.1 or newer.
+- ABIs: `arm64-v8a`, `armeabi-v7a`.
+- For `CameraPipeline`, declare `android.permission.CAMERA` in the app manifest and obtain the runtime permission before starting the
+  camera.
+- Internet connection for the authorization with `SDKFactory.auth()`. The `android.permission.INTERNET` permission is merged from the
+  manifest of the SDK. `SDKFactory.authWithKey()` works offline.
 
 ## How to use
 
-### Obtaining Effects SDK Customer ID
+### Preparation
 
-To receive a new trial Customer ID please fill in the contact form on [effectssdk.ai](https://effectssdk.ai/cp/registration) website.
+1. Add the SDK to your project:
+    - from Maven Central: `implementation("ai.effectssdk:video:$version")`, the dependencies come with it;
+    - or as an AAR file: import it with the Android Studio interface, or add it to your Gradle script manually, and add its dependencies:
+        - `implementation("androidx.core:core-ktx:$coreKtxVersion")`
+        - `implementation("androidx.camera:camera-core:$androidXCameraVersion")`
+        - `implementation("androidx.camera:camera-camera2:$androidXCameraVersion")`
+        - `implementation("androidx.camera:camera-lifecycle:$androidXCameraVersion")`
+2. Create an `SDKFactory` with `SDKFactory.create(context)`. It loads the native library: there is no separate initialization.
+3. Authorize the factory: `factory.auth(customerId) { result -> }` with your customer ID, or `factory.authWithKey(key)` with a secret
+   license key. Each factory is authorized on its own.
+4. Once `result.status` is `AuthStatus.ACTIVE`, create pipelines with the factory.
 
-### Setting up the Effects SDK dependency
+### Pipelines
 
-Add this line to your build.gradle file (please check the actual version [here](https://github.com/EffectsSDK/android-integration-sample/releases))
+- `CameraPipeline` handles the camera input itself (CameraX): call `startPipeline()` to run it, `stopPipeline()` to stop it,
+  `switchCamera()` and `setResolution()` to change the camera.
+- `ImagePipeline` accepts a `Bitmap` or a GL texture via `process(TextureFrame)`. The deprecated `process(Image)` overloads
+  accept upright `YUV_420_888` images.
 
-```kts
-implementation("ai.effectssdk:video:+")
-```
+Both deliver the result:
 
-or include it as local aar if you use some specific version (you can find archive
-with aar and demo app [here](https://github.com/EffectsSDK/android-integration-sample/releases)).
+- to a `Surface` via `setOutputSurface()`. If you create an image pipeline with an `eglContext`, only texture input is drawn
+  to this surface. Bitmap and Image input can still reach the listener.
+- to an `OnFrameAvailableListener` as a `Bitmap`, see `setOnFrameAvailableListener()`. Reading the frame from the GPU costs time: set the
+  listener only when you need the bitmaps.
 
-### Add Effects SDK dependencies
+### Effects
 
-These libraries are used by EffectsSDK:
+The effects are enabled and disabled one by one, in any combination, at any time:
 
-```kts
-implementation("com.google.flogger:flogger:0.9")
-implementation("com.google.flogger:flogger-system-backend:0.9")
-implementation("com.google.guava:guava:33.4.8-android")
-```
+| Effect                 | Control                                                                                                                                                                                                                                                                                                                            |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Background blur        | `enableBlurBackground(power)`, `disableBlurBackground()`, `getBlurBackgroundPower()`                                                                                                                                                                                                                                               |
+| Background replacement | `enableReplaceBackground()`, `disableReplaceBackground()`, `setBackground(bitmap)`; `setBackground(null)` makes the background transparent. With blur on, the new background is blurred too                                                                                                                                        |
+| Beautification         | `enableBeautification()`, `disableBeautification()`, `setBeautificationLevel(level)`                                                                                                                                                                                                                                               |
+| Smart zoom             | `enableSmartZoom()`, `disableSmartZoom()`, `setSmartZoomLevel(level)`                                                                                                                                                                                                                                                              |
+| Portrait lighting      | `enablePortraitLighting()`, `disablePortraitLighting()`, `setPortraitLightingOptions(options)`                                                                                                                                                                                                                                     |
+| Sharpening             | `enableSharpening()`, `disableSharpening()`, `setSharpeningPower(power)`                                                                                                                                                                                                                                                           |
+| Color correction       | `enableColorCorrection()` (automatic), `enableColorCorrectionWithReference(bitmap)` (grading), `enableColorCorrectionWithLutData(bytes)` / `enableColorCorrectionWithLutFile(path)` (.cube LUT), `disableColorCorrection()`, `setColorCorrectionPower(power)`, `setColorCorrectionConfig(config)`. The four are mutually exclusive |
+| Low light adjustment   | `enableLowLightAdjustment()`, `disableLowLightAdjustment()`, `setLowLightAdjustmentPower(power)`                                                                                                                                                                                                                                   |
+| Noise suppression      | `enableNoiseSuppression()`, `disableNoiseSuppression()`                                                                                                                                                                                                                                                                            |
 
-Also, add the CameraX dependency (if the CameraPipeline is required):
+The `isXxxEnabled()` methods report the state of individual effects. The color correction API provides getters for its configuration
+and power.
 
-```kts
-implementation("androidx.camera:camera-core:1.4.2")
-implementation("androidx.camera:camera-camera2:1.4.2")
-implementation("androidx.camera:camera-lifecycle:1.4.2")
-```
+- The `enable` methods return a `PipelineError`: `PipelineError.OK`, or why the effect is not enabled.
+- Effect strengths are generally clamped to `[0, 1]`. `ColorCorrectionConfig` also has signed adjustments, such as exposure
+  in `[-1, 1]`, and an update interval in milliseconds.
+- The methods can be called from any thread. They are synchronous: an `enable` method returns once the effect is on. The first one that
+  needs segmentation or face detection prepares the model and may take a few seconds: better not to call it on the main thread.
+- `setSegmentationMode()` selects the segmentation model: `AUTO` follows the orientation of the device, `PORTRAIT` and `LANDSCAPE` fix it.
 
-### Initialize Effects SDK
+### Code example
 
-Add the internet permission to your application manifest:
-
-```manifest
-<manifest
- <uses-permission android:name = "android.permission.INTERNET" />
- ...
-</manifest>
-```
-
-Then you can initialize EffectsSDK by using our (or your own) license server.
+#### Authorization
 
 ```kotlin
-fun initEffectsSdk(context: Context, yourCustomerId: String) {
-	EffectsSDK.initialize(context, yourCustomerId) { sdkStatus: EffectsSDKStatus ->
-		when (sdkStatus) {
-			//Effects SDK initialized successfully
-			EffectsSDKStatus.ACTIVE -> TODO()
-			// Effects SDK is not initialized
-			EffectsSDKStatus.INACTIVE -> TODO()
-			//Effects SDK license expired
-			EffectsSDKStatus.EXPIRED -> TODO()
-			//Effects SDK is not available on this device
-			EffectsSDKStatus.UNAVAILABLE -> TODO()
-		}
-	}
+val factory = SDKFactory.create(context)
+
+factory.auth(customerId) { result ->
+    // On a background thread of the factory.
+    if (result.status == AuthStatus.ACTIVE) {
+        // Create a camera or image pipeline with factory.
+    }
 }
 ```
 
-Or you can use a local key:
+Or offline, on the calling thread:
 
 ```kotlin
-fun initializeEffectsSdkLocally(context: Context, localCustomerKey: String) {
-	val status = EffectsSDK.initialize(context, localCustomerKey)
-	when (status) {
-		EffectsSDKStatus.ACTIVE -> TODO()
-		EffectsSDKStatus.INACTIVE -> TODO()
-		EffectsSDKStatus.EXPIRED -> TODO()
-		EffectsSDKStatus.UNAVAILABLE -> TODO()
-	}
+val factory = SDKFactory.create(context)
+if (factory.authWithKey(licenseKey).status == AuthStatus.ACTIVE) {
+    // Create a camera or image pipeline with factory.
 }
 ```
 
-### How to create and use a Pipeline instance
+`SDKFactory.create()` throws `UnsupportedOperationException` if the device does not support OpenGL ES 3.0. Release the factory with
+`factory.release()` when you do not need it anymore: the pipelines created keep working.
 
-Call EffectsSDK.createSDKFactory() to get an SDKFactory instance.
+#### Camera pipeline
 
-```kotlin
-val sdkFactory = EffectsSDK.createSDKFactory()
-```
-
-Add the camera permission to your application manifest:
-
-```manifest
-<manifest
- <uses-permission android:name = "android.permission.CAMERA" />
- ...
-</manifest>
-```
-
-Then create and start a CameraPipeline instance. CameraPipeline processes camera input 
-automatically, but you need to call the startPipeline() method to run it and stopPipeline() to stop frame processing.
+Start the pipeline after the app has camera permission and the output surface is ready.
 
 ```kotlin
-val pipeline = sdkFactory.createCameraPipeline(
-	context = context,
-	mode = PipelineMode.BLUR,
-	blurPower = 0.7f
-	// Additional parameters
+val pipeline = factory.createCameraPipeline(
+    context,
+    resolution = Size(1280, 720),
+    camera = Camera.FRONT,
 )
 
+// Off the main thread: the first effect prepares the model.
+pipeline.enableBlurBackground(0.6f)
+pipeline.enableBeautification()
+
+pipeline.setOutputSurface(surfaceHolder.surface)
 pipeline.startPipeline()
-//    ...
-pipeline.stopPipeline()
-```
 
-Or, if you need to process frames from any other sources, you can use ImagePipeline.
+// ...
 
-```kotlin
-val pipeline = sdkFactory.createImagePipeline(
-	context = context,
-	mode = PipelineMode.REPLACE,
-	background = getBitmap("someResourceName"),
-)
-
-pipeline.process(input)
-```
-
-### How to process pipeline output
-
-You can render output frames to a Surface instance directly:
-
-```kotlin
-pipeline.setOutputSurface(youSurfaceInstance)
-```
-
-or you can use an OnFrameAvailableListener for bitmap processing.
-
-```kotlin
-pipeline.setOnFrameAvailableListener { bitmap: Bitmap, timestamp: Long ->
-	//Process frames here
-}
-```
-
-### How to release pipeline
-
-The release() method stops frame processing and releases all allocated resources.
-The pipeline cannot be used for any frame processing operations after this call.
-
-```kotlin
 pipeline.release()
 ```
 
-### Lite pipeline
-
-If you only need basic functions (like remove/replace/blur background), you can use lite pipeline instances.
+#### Image pipeline
 
 ```kotlin
-val pipeline = sdkFactory.createLiteCameraPipeline(
-	context = context,
-	blurPower = 0.75f,
-	pipelineMode = PipelineMode.BLUR
+val pipeline = factory.createImagePipeline(context)
+
+pipeline.setBackground(backgroundBitmap)
+pipeline.enableReplaceBackground()
+
+pipeline.setOnFrameAvailableListener { bitmap, timestamp ->
+    // Handle the result here, on a thread of the pipeline.
+}
+
+pipeline.process(bitmap)
+```
+
+`process(Bitmap)` and `process(Image)` are asynchronous: they copy the frame and return at once, so you may reuse the bitmap or close the
+image right after the call. The frames are processed one at a time; when they come faster, only the latest one waits and the older ones
+are dropped. Pass timestamps in microseconds to the overloads that accept a timestamp. Call `pipeline.release()` when you no longer
+need the pipeline.
+
+#### GL texture input
+
+Create the image pipeline once with your renderer's current `EGLContext`. Process each texture on a thread where a context in that
+share group is current.
+
+```kotlin
+// Once, on the GL thread after making the renderer's context current:
+val eglContext = EGL14.eglGetCurrentContext()
+check(eglContext != EGL14.EGL_NO_CONTEXT)
+val pipeline = factory.createImagePipeline(context, eglContext = eglContext)
+
+// For each SurfaceTexture frame, on the GL thread:
+surfaceTexture.updateTexImage()
+surfaceTexture.getTransformMatrix(texMatrix)
+val input = TextureFrame(textureId, GLES11Ext.GL_TEXTURE_EXTERNAL_OES, width, height, texMatrix)
+val output = pipeline.process(input)
+if (output != null) {
+    // Draw output.texture (output.target) with output.texMatrix.
+}
+```
+
+`process(TextureFrame)` is synchronous. An SDK-owned output texture is ready to read in your context and valid until the next texture
+call or until `release()`. With no active effect, the result uses the input texture and may carry an updated texture matrix. A dropped
+frame returns `null`. The result also goes to the output surface and the listener if they are set.
+
+### Color filter example
+
+Extract `CS_1.CUBE` from [luts.zip](luts.zip) into your app's assets. Load it and check the result of enabling the filter.
+
+```kotlin
+val cubeData = context.assets.open("CS_1.CUBE").use { it.readBytes() }
+val result = pipeline.enableColorCorrectionWithLutData(cubeData)
+if (result == PipelineError.OK) {
+    pipeline.setColorCorrectionPower(1f)
+}
+```
+
+|                                               |                                              |                                               |
+|-----------------------------------------------|----------------------------------------------|-----------------------------------------------|
+| Original image                                | CS 1                                         | CS 2                                          |
+| ![alt text](assets/origin.jpg "CS 1 example") | ![alt text](assets/CS_1.jpg "CS 1 example")  | ![alt text](assets/CS_2.jpg "CS 1 example")   |
+| CS 3                                          | CS 4                                         | CS 5                                          |
+| ![alt text](assets/CS_3.jpg "CS 1 example")   | ![alt text](assets/CS_4.jpg "CS 1 example")  | ![alt text](assets/CS_5.jpg "CS 1 example")   |
+| CS 6                                          | CS 7                                         | CS 8                                          |
+| ![alt text](assets/CS_6.jpg "CS 1 example")   | ![alt text](assets/CS_7.jpg "CS 1 example")  | ![alt text](assets/CS_8.jpg "CS 1 example")   |
+| CS 9                                          | CS 10                                        | CS 11                                         |
+| ![alt text](assets/CS_9.jpg "CS 1 example")   | ![alt text](assets/CS_10.jpg "CS 1 example") | ![alt text](assets/CS_11.jpg "CS 11 example") |
+| CS 12                                         | CS 13                                        | CS 14                                         |
+| ![alt text](assets/CS_12.jpg "CS 1 example")  | ![alt text](assets/CS_13.jpg "CS 1 example") | ![alt text](assets/CS_14.jpg "CS 1 example")  |
+| CS 15                                         | CS 16                                        | CS 17                                         |
+| ![alt text](assets/CS_15.jpg "CS 1 example")  | ![alt text](assets/CS_16.jpg "CS 1 example") | ![alt text](assets/CS_17.jpg "CS 1 example")  |
+| CS 18                                         | CS 19                                        | CS 20                                         |
+| ![alt text](assets/CS_18.jpg "CS 1 example")  | ![alt text](assets/CS_19.jpg "CS 1 example") | ![alt text](assets/CS_20.jpg "CS 1 example")  |
+
+## Migration from 2.6.x to 2.7.x
+
+### Use createPipeline methods from EffectsSdkFactory()
+
+Version 2.6.x
+
+```kotlin
+private val sdkFactory = EffectsSDK.createSDKFactory()
+private val pipeline = sdkFactory.createImagePipelineBuilder()
+    .setContext(context)
+    //pipeline options
+    .build()
+```
+
+Version 2.7.x
+
+```kotlin
+private val sdkFactory = EffectsSDK.createSDKFactory()
+private val pipeline = sdkFactory.createImagePipeline(
+    context = appContext,
+    //pipeline options
 )
 ```
 
-## Documentation
+### Pass images to ImagePipeline directly
 
-- [Class reference](index.md)
-- [CameraPipeline usage example](sample/CameraPipelineFragment.kt)
-- [ImagePipeline usage example](sample/ImagePipelineFragment.kt)
-- [Video recording example](sample/VideoRecordFragment.kt)
-- [Developer portal registration](https://effectssdk.ai/cp/registration)
-
-## Migration to 2.11.x
-
-### Add customer id to your EffectsSDK.initialize() call
+Version 2.6.x
 
 ```kotlin
-EffectsSDK.initialize(context, YOUR_CUSTOMER_ID) { status ->
-	when (status) {
-		EffectsSDKStatus.ACTIVE -> TODO()
-		EffectsSDKStatus.INACTIVE -> TODO()
-		EffectsSDKStatus.EXPIRED -> TODO()
-		EffectsSDKStatus.UNAVAILABLE -> TODO()
-	}
+private val sdkFactory = EffectsSDK.createSDKFactory()
+private val frameFactory = sdkFactory.createFrameFactory()
+
+private val pipeline = sdkFactory.createImagePipeline(
+    //options
+)
+
+pipeline.process(frameFactory.createARGB(bitmap))
+```
+
+Version 2.7.x
+
+```kotlin
+private val sdkFactory = EffectsSDK.createSDKFactory()
+
+private val pipeline = sdkFactory.createImagePipeline(
+    //options
+)
+
+pipeline.process(bitmap)
+```
+
+## Migration from 2.15.x to 3.0.x
+
+Version 3.0 runs on the native engine shared with the other Effects SDK platforms. Many 2.x entry points remain available as deprecated
+API. Rebuild the app and any libraries compiled against 2.15.x. Some calls also need source changes, as described below.
+
+### Dependencies
+
+Flogger, Guava and jsr305 are not needed anymore: remove them unless your application uses them. The SDK needs `androidx.core:core-ktx`
+and CameraX (`camera-core`, `camera-camera2`, `camera-lifecycle`), see [Preparation](#preparation).
+
+### Authorization: SDKFactory instead of EffectsSDK
+
+`EffectsSDK.initialize()` and `EffectsSDK.createSDKFactory()` are replaced by a factory that is created and authorized directly. No
+initialization in the `Application` class is needed.
+
+Version 2.15.x
+
+```kotlin
+EffectsSDK.initialize(context, customerId) { status ->
+    if (status == EffectsSDKStatus.ACTIVE) {
+        val sdkFactory = EffectsSDK.createSDKFactory()
+        // create pipelines
+    }
 }
 ```
+
+Version 3.0.x
+
+```kotlin
+val sdkFactory = SDKFactory.create(context)
+sdkFactory.auth(customerId) { result ->
+    if (result.status == AuthStatus.ACTIVE) {
+        // create pipelines
+    }
+}
+```
+
+| 2.15.x                                          | 3.0.x                                                                     |
+|-------------------------------------------------|---------------------------------------------------------------------------|
+| `EffectsSDK.initialize(context, id, url, cb)`   | `SDKFactory.create(context)`, then `auth(id, url, cb)`                    |
+| `EffectsSDK.initialize(context, key)`           | `SDKFactory.create(context)`, then `authWithKey(key)`                     |
+| `EffectsSDK.createSDKFactory()`                 | `SDKFactory.create(context)`                                              |
+| `EffectsSDK.getSdkStatus()`, `EffectsSDKStatus` | `AuthResult.status`, `AuthStatus` (the result of `auth` or `authWithKey`) |
+
+### Pipeline creation
+
+The factory still accepts the legacy effect parameters (`mode`, `blurPower`, `colorCorrectionMode`, `isBeautificationEnabled`, and
+others). For new code, create the pipeline with the context and any camera options, then enable effects with the methods below.
+The `Lite` variants use the same engine as the standard pipelines.
+
+`createImagePipeline()` and `createImagePipelineAsync()` now take an optional `eglContext` for GL texture input. Kotlin callers can omit
+it when processing bitmaps. For an async call with a positional callback, pass it as `callback = ...` or use a trailing lambda.
+Java callers must pass an EGL context or `null` in the new argument position.
+
+### Background: PipelineMode is replaced by blur and replacement
+
+Blur and replacement are separate effects now, and can be enabled together: the new background is blurred then.
+
+| 2.15.x                                                   | 3.0.x                                                       |
+|----------------------------------------------------------|-------------------------------------------------------------|
+| `setMode(PipelineMode.BLUR)`, `setBlurPower(power)`      | `enableBlurBackground(power)`                               |
+| `setMode(PipelineMode.REPLACE)`, `setBackground(bitmap)` | `setBackground(bitmap)`, `enableReplaceBackground()`        |
+| `setMode(PipelineMode.REMOVE)`                           | `setBackground(null)`, `enableReplaceBackground()`          |
+| `setMode(PipelineMode.NO_EFFECT)`                        | `disableBlurBackground()`, `disableReplaceBackground()`     |
+| `getMode()`                                              | `isBlurBackgroundEnabled()`, `isReplaceBackgroundEnabled()` |
+| `getBlurPower()`                                         | `getBlurBackgroundPower()`                                  |
+
+### Color effects: ColorCorrectionMode is replaced by separate effects
+
+Low light adjustment now has its own enable and disable methods. Noise suppression was already independent in 2.15.x and can still
+be combined with color correction.
+
+| 2.15.x                                                                                            | 3.0.x                                                                                                   |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| `setColorCorrectionMode(COLOR_CORRECTION_MODE)`                                                   | `enableColorCorrection()`                                                                               |
+| `setColorCorrectionMode(COLOR_GRADING_MODE)`, `setColorGradingReferenceImage(bitmap)`             | `enableColorCorrectionWithReference(bitmap)`                                                            |
+| `setColorCorrectionMode(PRESET_MODE)`, `setImageFilter(filter)`, `LutProvider`, `CubeImageFilter` | `enableColorCorrectionWithLutData(bytes)` or `enableColorCorrectionWithLutFile(path)` with a .cube file |
+| `setColorCorrectionMode(LOW_LIGHT_MODE)`                                                          | `enableLowLightAdjustment()`                                                                            |
+| `setColorCorrectionMode(NO_FILTER_MODE)`                                                          | `disableColorCorrection()`, `disableLowLightAdjustment()`                                               |
+| `setColorFilterStrength(strength)`, `getColorFilterStrength()`                                    | `setColorCorrectionPower(power)`, `getColorCorrectionPower()`                                           |
+| `setLowLightConfig(config)`, `setLowLightPower(power)`                                            | `setLowLightAdjustmentPower(power)`                                                                     |
+| `updateLowLightLut()`                                                                             | not needed: low light adjustment follows the scene by itself                                            |
+
+### Other effects: enable(Boolean) is replaced by enable/disable pairs
+
+| 2.15.x                                                          | 3.0.x                                                                                                               |
+|-----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `enableBeautification(enable)`                                  | `enableBeautification()`, `disableBeautification()`                                                                 |
+| `setBeautificationPower(power)`                                 | `setBeautificationLevel(level)`                                                                                     |
+| `enablePortraitLighting(enable)`                                | `enablePortraitLighting()`, `disablePortraitLighting()`                                                             |
+| `enableNoiseSuppression(enable)`                                | `enableNoiseSuppression()`, `disableNoiseSuppression()`                                                             |
+| `enableSharpening(enable)`                                      | `enableSharpening()`, `disableSharpening()`                                                                         |
+| `setSharpeningStrength(s)`, `getSharpeningStrength()`           | `setSharpeningPower(power)`, `getSharpeningPower()`                                                                 |
+| `setZoomLevel(zoomLevel)`, `getZoomLevel()`                     | `enableSmartZoom()`, `setSmartZoomLevel(zoomLevel / 100f)`, `getSmartZoomLevel()`; `disableSmartZoom()` for level 0 |
+| `setSegmentationGap()`, `setFaceDetectionGap()` and the getters | The engine controls detection cadence. The setters only update the values returned by the legacy getters.           |
+
+### Removed
+
+- `ImagePipeline.process(Frame)`, `Frame`, `ImageFormat` and `FrameFactory`: pass a `Bitmap` to `process()`. The `process(Image)` overloads
+  remain available as deprecated API for `YUV_420_888` input.
+- `EffectsSDKCameraHelper`, `PipelineProfile`, `PipelineInputType`: helper classes of the 2.x engine, not meant for applications.
+
+### Behavior changes
+
+- The new `enable` methods return a `PipelineError`. Check for `PipelineError.OK`. The legacy Boolean overloads for beautification,
+  portrait lighting, noise suppression and sharpening now return `Any`. Use the enable and disable pairs where the old `Unit`
+  signature matters.
+- Effect configuration is synchronous. The first effect that needs segmentation or face detection prepares the model and may take
+  a few seconds, so call it off the main thread. Texture input follows the [GL thread requirements](#gl-texture-input).
+- `ImagePipeline.process(Bitmap)` and `process(Image)` copy the frame: the frame may be reused right after the call. When the frames come
+  faster than they are processed, only the latest one waits, the older ones are dropped.

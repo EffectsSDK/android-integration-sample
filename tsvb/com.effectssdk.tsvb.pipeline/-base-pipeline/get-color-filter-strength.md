@@ -3,7 +3,15 @@
 # getColorFilterStrength
 
 [androidJvm]\
-open fun [getColorFilterStrength](get-color-filter-strength.md)(): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html)
+open fun [~~getColorFilterStrength~~](get-color-filter-strength.md)(): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html)
+
+---
+
+### Deprecated
+
+Use getColorCorrectionConfig().power.
+
+---
 
 Return current color correction filter strength
 
