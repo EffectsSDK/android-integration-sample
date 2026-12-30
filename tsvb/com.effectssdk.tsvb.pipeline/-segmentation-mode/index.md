@@ -3,11 +3,11 @@
 # SegmentationMode
 
 [androidJvm]\
-enum [SegmentationMode](index.md) : [Enum](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html)&lt;[SegmentationMode](index.md)&gt; 
+enum class [SegmentationMode](index.md) : [Enum](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html)&lt;[SegmentationMode](index.md)&gt;
 
-Segmentation mode for [BasePipeline](../-base-pipeline/index.md)
+Controls whether camera processing compensates for changes in device orientation relative to the display. [AUTO](-a-u-t-o/index.md) enables that compensation and device orientation callbacks.
 
-[AUTO](-a-u-t-o/index.md) - select segmentation model by device orientation. [PORTRAIT](-p-o-r-t-r-a-i-t/index.md) - use portrait segmentation model (input height width) [LANDSCAPE](-l-a-n-d-s-c-a-p-e/index.md) - use landscape segmentation model (input height < width)
+[PORTRAIT](-p-o-r-t-r-a-i-t/index.md) and [LANDSCAPE](-l-a-n-d-s-c-a-p-e/index.md) are compatibility settings that both turn off sensor-based compensation and orientation callbacks. The native engine selects a segmentation model based on the dimensions of the frame it receives. Supply upright frames to [ImagePipeline](../-image-pipeline/index.md) in all modes.
 
 ## Entries
 
@@ -17,17 +17,22 @@ Segmentation mode for [BasePipeline](../-base-pipeline/index.md)
 | [PORTRAIT](-p-o-r-t-r-a-i-t/index.md) | [androidJvm]<br>[PORTRAIT](-p-o-r-t-r-a-i-t/index.md) |
 | [LANDSCAPE](-l-a-n-d-s-c-a-p-e/index.md) | [androidJvm]<br>[LANDSCAPE](-l-a-n-d-s-c-a-p-e/index.md) |
 
-## Properties
+## Companion properties
 
 | Name | Summary |
 |---|---|
-| [entries](entries.md) | [androidJvm]<br>val [entries](entries.md): [EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html)&lt;[SegmentationMode](index.md)&gt;<br>Returns a representation of an immutable list of all enum entries, in the order they're declared. |
-| [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774) | [androidJvm]<br>val [name](-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774): [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
-| [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774) | [androidJvm]<br>val [ordinal](-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |
+| [entries](entries.md) | [androidJvm]<br>val [entries](entries.md): [EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html)&lt;[SegmentationMode](index.md)&gt;<br>Returns an immutable [kotlin.enums.EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html) list containing the constants of this enum type, in the order they're declared. |
 
-## Functions
+## Companion functions
 
 | Name | Summary |
 |---|---|
 | [valueOf](value-of.md) | [androidJvm]<br>fun [valueOf](value-of.md)(value: [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html)): [SegmentationMode](index.md)<br>Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.) |
 | [values](values.md) | [androidJvm]<br>fun [values](values.md)(): [Array](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html)&lt;[SegmentationMode](index.md)&gt;<br>Returns an array containing the constants of this enum type, in the order they're declared. |
+
+## Properties
+
+| Name | Summary |
+|---|---|
+| `name` | [androidJvm]<br>val `name`: [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
+| `ordinal` | [androidJvm]<br>val `ordinal`: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |

@@ -3,4 +3,4 @@
 # updatePeriodMs
 
 [androidJvm]\
-val [updatePeriodMs](update-period-ms.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 200.0f
+val [updatePeriodMs](update-period-ms.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html)

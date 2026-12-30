@@ -3,7 +3,7 @@
 # PipelineError
 
 [androidJvm]\
-enum [PipelineError](index.md) : [Enum](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html)&lt;[PipelineError](index.md)&gt; 
+enum class [PipelineError](index.md) : [Enum](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html)&lt;[PipelineError](index.md)&gt;
 
 The result of a call that enables an effect.
 
@@ -20,17 +20,22 @@ The result of a call that enables an effect.
 | [ENABLED_UNSUPPORTED_FEATURES](-e-n-a-b-l-e-d_-u-n-s-u-p-p-o-r-t-e-d_-f-e-a-t-u-r-e-s/index.md) | [androidJvm]<br>[ENABLED_UNSUPPORTED_FEATURES](-e-n-a-b-l-e-d_-u-n-s-u-p-p-o-r-t-e-d_-f-e-a-t-u-r-e-s/index.md)<br>An enabled effect is not available on the requested backend. |
 | [INVALID_USAGE](-i-n-v-a-l-i-d_-u-s-a-g-e/index.md) | [androidJvm]<br>[INVALID_USAGE](-i-n-v-a-l-i-d_-u-s-a-g-e/index.md)<br>The call breaks a requirement of the SDK's documentation, for one on a released pipeline. |
 
-## Properties
+## Companion properties
 
 | Name | Summary |
 |---|---|
-| [entries](entries.md) | [androidJvm]<br>val [entries](entries.md): [EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html)&lt;[PipelineError](index.md)&gt;<br>Returns a representation of an immutable list of all enum entries, in the order they're declared. |
-| [name](../-segmentation-mode/-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774) | [androidJvm]<br>val [name](../-segmentation-mode/-l-a-n-d-s-c-a-p-e/index.md#-372974862%2FProperties%2F1151289774): [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
-| [ordinal](../-segmentation-mode/-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774) | [androidJvm]<br>val [ordinal](../-segmentation-mode/-l-a-n-d-s-c-a-p-e/index.md#-739389684%2FProperties%2F1151289774): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |
+| [entries](entries.md) | [androidJvm]<br>val [entries](entries.md): [EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html)&lt;[PipelineError](index.md)&gt;<br>Returns an immutable [kotlin.enums.EnumEntries](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.enums/-enum-entries/index.html) list containing the constants of this enum type, in the order they're declared. |
 
-## Functions
+## Companion functions
 
 | Name | Summary |
 |---|---|
 | [valueOf](value-of.md) | [androidJvm]<br>fun [valueOf](value-of.md)(value: [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html)): [PipelineError](index.md)<br>Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.) |
 | [values](values.md) | [androidJvm]<br>fun [values](values.md)(): [Array](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html)&lt;[PipelineError](index.md)&gt;<br>Returns an array containing the constants of this enum type, in the order they're declared. |
+
+## Properties
+
+| Name | Summary |
+|---|---|
+| `name` | [androidJvm]<br>val `name`: [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
+| `ordinal` | [androidJvm]<br>val `ordinal`: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |

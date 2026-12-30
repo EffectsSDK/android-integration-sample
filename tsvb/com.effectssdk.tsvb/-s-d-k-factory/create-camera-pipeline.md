@@ -25,8 +25,8 @@ androidJvm
 | colorCorrectionMode | color correction mode. Default value: [ColorCorrectionMode.NO_FILTER_MODE](../../com.effectssdk.tsvb.pipeline/-color-correction-mode/-n-o_-f-i-l-t-e-r_-m-o-d-e/index.md) |
 | background | background image for [PipelineMode.REPLACE](../../com.effectssdk.tsvb.pipeline/-pipeline-mode/-r-e-p-l-a-c-e/index.md). Default value: empty bitmap 1x1 px |
 | gradingReference | image for [ColorCorrectionMode.COLOR_GRADING_MODE](../../com.effectssdk.tsvb.pipeline/-color-correction-mode/-c-o-l-o-r_-g-r-a-d-i-n-g_-m-o-d-e/index.md). Default value: empty bitmap 1x1 px |
-| segmentationGap | number of skipped frames for segmentation model. Default value: 0 |
-| faceDetectionGap | number of skipped frames for face detection model. Default value: 0 |
+| segmentationGap | retained for compatibility. Segmentation runs on every frame |
+| faceDetectionGap | retained for compatibility. The engine controls face detection cadence |
 | blurPower | power of [PipelineMode.BLUR](../../com.effectssdk.tsvb.pipeline/-pipeline-mode/-b-l-u-r/index.md). Default value: 0 |
 | colorFilterStrength | power of [ColorCorrectionMode](../../com.effectssdk.tsvb.pipeline/-color-correction-mode/index.md). Default value: 0 |
 | isBeautificationEnabled | face beautification option. Default value: false |

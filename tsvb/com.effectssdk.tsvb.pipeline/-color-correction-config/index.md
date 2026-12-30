@@ -9,7 +9,7 @@ Configuration for the color correction effect.
 
 Works only if color correction is enabled, see [BasePipeline.enableColorCorrection](../-base-pipeline/enable-color-correction.md). [power](power.md) also drives color grading and LUT filtering.
 
-Only the fields you pass are changed, the rest keep their current values: use named arguments or copy.
+Every field is applied on each call: the ones you do not pass take the defaults declared here. To change one field and keep the rest, use copy on the value returned by [BasePipeline.getColorCorrectionConfig](../-base-pipeline/get-color-correction-config.md).
 
 ## Constructors
 
@@ -21,12 +21,12 @@ Only the fields you pass are changed, the rest keep their current values: use na
 
 | Name | Summary |
 |---|---|
-| [autoMode](auto-mode.md) | [androidJvm]<br>val [autoMode](auto-mode.md): [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html) = true |
-| [contrast](contrast.md) | [androidJvm]<br>val [contrast](contrast.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
-| [exposure](exposure.md) | [androidJvm]<br>val [exposure](exposure.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
-| [power](power.md) | [androidJvm]<br>val [power](power.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 1.0f |
-| [temperature](temperature.md) | [androidJvm]<br>val [temperature](temperature.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
-| [tint](tint.md) | [androidJvm]<br>val [tint](tint.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
-| [updatePeriodMs](update-period-ms.md) | [androidJvm]<br>val [updatePeriodMs](update-period-ms.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 200.0f |
-| [vibrance](vibrance.md) | [androidJvm]<br>val [vibrance](vibrance.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
-| [whiteBalance](white-balance.md) | [androidJvm]<br>val [whiteBalance](white-balance.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.0f |
+| [autoMode](auto-mode.md) | [androidJvm]<br>val [autoMode](auto-mode.md): [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html) |
+| [contrast](contrast.md) | [androidJvm]<br>val [contrast](contrast.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [exposure](exposure.md) | [androidJvm]<br>val [exposure](exposure.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [power](power.md) | [androidJvm]<br>val [power](power.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [temperature](temperature.md) | [androidJvm]<br>val [temperature](temperature.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [tint](tint.md) | [androidJvm]<br>val [tint](tint.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [updatePeriodMs](update-period-ms.md) | [androidJvm]<br>val [updatePeriodMs](update-period-ms.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [vibrance](vibrance.md) | [androidJvm]<br>val [vibrance](vibrance.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [whiteBalance](white-balance.md) | [androidJvm]<br>val [whiteBalance](white-balance.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |

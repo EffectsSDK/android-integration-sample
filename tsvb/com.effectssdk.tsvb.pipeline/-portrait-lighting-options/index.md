@@ -9,7 +9,7 @@ Configuration for portrait lighting.
 
 Works only if portrait lighting is enabled. See [BasePipeline.enablePortraitLighting](../-base-pipeline/enable-portrait-lighting.md).
 
-Only the fields you pass are changed, the rest keep their current values: use named arguments or copy.
+Every field is applied on each call: the ones you do not pass take the default value declared here, not the value currently set on the pipeline. To change one field and keep the rest, hold on to your own instance and copy it.
 
 ## Constructors
 
@@ -21,5 +21,5 @@ Only the fields you pass are changed, the rest keep their current values: use na
 
 | Name | Summary |
 |---|---|
-| [backgroundDarkness](background-darkness.md) | [androidJvm]<br>val [backgroundDarkness](background-darkness.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.4f |
-| [lightStrength](light-strength.md) | [androidJvm]<br>val [lightStrength](light-strength.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) = 0.6f |
+| [backgroundDarkness](background-darkness.md) | [androidJvm]<br>val [backgroundDarkness](background-darkness.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |
+| [lightStrength](light-strength.md) | [androidJvm]<br>val [lightStrength](light-strength.md): [Float](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html) |

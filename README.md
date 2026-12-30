@@ -54,13 +54,12 @@ color correction, color grading by a reference image, color filters (LUT), low l
 
 - `CameraPipeline` handles the camera input itself (CameraX): call `startPipeline()` to run it, `stopPipeline()` to stop it,
   `switchCamera()` and `setResolution()` to change the camera.
-- `ImagePipeline` accepts a `Bitmap` or a GL texture via `process(TextureFrame)`. The deprecated `process(Image)` overloads
-  accept upright `YUV_420_888` images.
+- `ImagePipeline` accepts a `Bitmap` or a GL texture via `process(TextureFrame)`.
 
 Both deliver the result:
 
 - to a `Surface` via `setOutputSurface()`. If you create an image pipeline with an `eglContext`, only texture input is drawn
-  to this surface. Bitmap and Image input can still reach the listener.
+  to this surface. Bitmap input still goes to the listener.
 - to an `OnFrameAvailableListener` as a `Bitmap`, see `setOnFrameAvailableListener()`. Reading the frame from the GPU costs time: set the
   listener only when you need the bitmaps.
 
@@ -70,7 +69,7 @@ The effects are enabled and disabled one by one, in any combination, at any time
 
 | Effect                 | Control                                                                                                                                                                                                                                                                                                                            |
 |------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Background blur        | `enableBlurBackground(power)`, `disableBlurBackground()`, `getBlurBackgroundPower()`                                                                                                                                                                                                                                               |
+| Background blur        | `enableBlurBackground(power)`, `disableBlurBackground()`, `getBlurBackgroundPower()`, `setBlurPower(power)`                                                                                                                                                                                                                        |
 | Background replacement | `enableReplaceBackground()`, `disableReplaceBackground()`, `setBackground(bitmap)`; `setBackground(null)` makes the background transparent. With blur on, the new background is blurred too                                                                                                                                        |
 | Beautification         | `enableBeautification()`, `disableBeautification()`, `setBeautificationLevel(level)`                                                                                                                                                                                                                                               |
 | Smart zoom             | `enableSmartZoom()`, `disableSmartZoom()`, `setSmartZoomLevel(level)`                                                                                                                                                                                                                                                              |
@@ -114,8 +113,8 @@ if (factory.authWithKey(licenseKey).status == AuthStatus.ACTIVE) {
 }
 ```
 
-`SDKFactory.create()` throws `UnsupportedOperationException` if the device does not support OpenGL ES 3.0. Release the factory with
-`factory.release()` when you do not need it anymore: the pipelines created keep working.
+The SDK manifest requires OpenGL ES 3.1. The runtime check in `SDKFactory.create()` throws `UnsupportedOperationException`
+for versions below 3.1. Release the factory with `factory.release()` when you no longer need it. Existing pipelines keep working.
 
 #### Camera pipeline
 
@@ -129,8 +128,11 @@ val pipeline = factory.createCameraPipeline(
 )
 
 // Off the main thread: the first effect prepares the model.
-pipeline.enableBlurBackground(0.6f)
-pipeline.enableBeautification()
+val blur = pipeline.enableBlurBackground(0.6f)
+val beauty = pipeline.enableBeautification()
+if (blur != PipelineError.OK || beauty != PipelineError.OK) {
+    Log.w("CameraSample", "Continuing with available effects (blur=$blur, beauty=$beauty)")
+}
 
 pipeline.setOutputSurface(surfaceHolder.surface)
 pipeline.startPipeline()
@@ -146,7 +148,10 @@ pipeline.release()
 val pipeline = factory.createImagePipeline(context)
 
 pipeline.setBackground(backgroundBitmap)
-pipeline.enableReplaceBackground()
+val replacement = pipeline.enableReplaceBackground()
+if (replacement != PipelineError.OK) {
+    Log.w("ImageSample", "Continuing without background replacement ($replacement)")
+}
 
 pipeline.setOnFrameAvailableListener { bitmap, timestamp ->
     // Handle the result here, on a thread of the pipeline.
@@ -155,10 +160,9 @@ pipeline.setOnFrameAvailableListener { bitmap, timestamp ->
 pipeline.process(bitmap)
 ```
 
-`process(Bitmap)` and `process(Image)` are asynchronous: they copy the frame and return at once, so you may reuse the bitmap or close the
-image right after the call. The frames are processed one at a time; when they come faster, only the latest one waits and the older ones
-are dropped. Pass timestamps in microseconds to the overloads that accept a timestamp. Call `pipeline.release()` when you no longer
-need the pipeline.
+`process(Bitmap)` copies the bitmap and returns immediately, so you can reuse the bitmap right after the call. The pipeline processes
+one frame at a time and keeps only the latest pending frame. Pass timestamps in microseconds to the overloads that accept a timestamp.
+Call `pipeline.release()` when you no longer need the pipeline.
 
 #### GL texture input
 
@@ -311,28 +315,29 @@ sdkFactory.auth(customerId) { result ->
 
 ### Pipeline creation
 
-The factory still accepts the legacy effect parameters (`mode`, `blurPower`, `colorCorrectionMode`, `isBeautificationEnabled`, and
-others). For new code, create the pipeline with the context and any camera options, then enable effects with the methods below.
-The `Lite` variants use the same engine as the standard pipelines.
+The factory accepts the effect parameters `mode`, `blurPower`, `colorCorrectionMode`, `gradingReference`,
+`colorFilterStrength` and `isBeautificationEnabled`. The `createLiteCameraPipeline` and `createLiteImagePipeline` methods
+and their async variants use the same engine as the standard pipelines. The engine controls segmentation and face detection
+cadence independently of the gap arguments.
 
 `createImagePipeline()` and `createImagePipelineAsync()` now take an optional `eglContext` for GL texture input. Kotlin callers can omit
 it when processing bitmaps. For an async call with a positional callback, pass it as `callback = ...` or use a trailing lambda.
 Java callers must pass an EGL context or `null` in the new argument position.
 
-### Background: PipelineMode is replaced by blur and replacement
+### Background controls after creation
 
-Blur and replacement are separate effects now, and can be enabled together: the new background is blurred then.
+Blur and replacement can be enabled together, which blurs the replacement background. Use `setBlurPower(power)` to adjust active blur.
 
 | 2.15.x                                                   | 3.0.x                                                       |
 |----------------------------------------------------------|-------------------------------------------------------------|
-| `setMode(PipelineMode.BLUR)`, `setBlurPower(power)`      | `enableBlurBackground(power)`                               |
+| `setMode(PipelineMode.BLUR)`                             | `enableBlurBackground(power)`                               |
 | `setMode(PipelineMode.REPLACE)`, `setBackground(bitmap)` | `setBackground(bitmap)`, `enableReplaceBackground()`        |
 | `setMode(PipelineMode.REMOVE)`                           | `setBackground(null)`, `enableReplaceBackground()`          |
 | `setMode(PipelineMode.NO_EFFECT)`                        | `disableBlurBackground()`, `disableReplaceBackground()`     |
 | `getMode()`                                              | `isBlurBackgroundEnabled()`, `isReplaceBackgroundEnabled()` |
 | `getBlurPower()`                                         | `getBlurBackgroundPower()`                                  |
 
-### Color effects: ColorCorrectionMode is replaced by separate effects
+### Color effect controls after creation
 
 Low light adjustment now has its own enable and disable methods. Noise suppression was already independent in 2.15.x and can still
 be combined with color correction.
@@ -359,20 +364,19 @@ be combined with color correction.
 | `enableSharpening(enable)`                                      | `enableSharpening()`, `disableSharpening()`                                                                         |
 | `setSharpeningStrength(s)`, `getSharpeningStrength()`           | `setSharpeningPower(power)`, `getSharpeningPower()`                                                                 |
 | `setZoomLevel(zoomLevel)`, `getZoomLevel()`                     | `enableSmartZoom()`, `setSmartZoomLevel(zoomLevel / 100f)`, `getSmartZoomLevel()`; `disableSmartZoom()` for level 0 |
-| `setSegmentationGap()`, `setFaceDetectionGap()` and the getters | The engine controls detection cadence. The setters only update the values returned by the legacy getters.           |
+| `setSegmentationGap()`, `setFaceDetectionGap()` and the getters | The engine controls detection cadence.                                                                              |
 
 ### Removed
 
-- `ImagePipeline.process(Frame)`, `Frame`, `ImageFormat` and `FrameFactory`: pass a `Bitmap` to `process()`. The `process(Image)` overloads
-  remain available as deprecated API for `YUV_420_888` input.
+- `ImagePipeline.process(Frame)`, `Frame`, `ImageFormat`, `FrameFactory` and the `process(Image)` overloads. Convert software input to a
+  `Bitmap` and call `process(Bitmap)`, or supply a texture via `process(TextureFrame)`.
 - `EffectsSDKCameraHelper`, `PipelineProfile`, `PipelineInputType`: helper classes of the 2.x engine, not meant for applications.
 
 ### Behavior changes
 
-- The new `enable` methods return a `PipelineError`. Check for `PipelineError.OK`. The legacy Boolean overloads for beautification,
-  portrait lighting, noise suppression and sharpening now return `Any`. Use the enable and disable pairs where the old `Unit`
-  signature matters.
+- The `enable` methods return a `PipelineError`. Check for `PipelineError.OK`. Use the corresponding enable and disable methods in
+  place of the Boolean overloads.
 - Effect configuration is synchronous. The first effect that needs segmentation or face detection prepares the model and may take
   a few seconds, so call it off the main thread. Texture input follows the [GL thread requirements](#gl-texture-input).
-- `ImagePipeline.process(Bitmap)` and `process(Image)` copy the frame: the frame may be reused right after the call. When the frames come
-  faster than they are processed, only the latest one waits, the older ones are dropped.
+- `ImagePipeline.process(Bitmap)` copies the bitmap so you can reuse it right after the call. The pipeline keeps only the latest
+  pending frame.

@@ -12,29 +12,3 @@ Brightens the person and dims the background around them, as if a light were aim
 #### Return
 
 [PipelineError.OK](../-pipeline-error/-o-k/index.md), or why the effect is not enabled.
-
-[androidJvm]\
-open fun [~~enablePortraitLighting~~](enable-portrait-lighting.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)): [Any](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html)
-
----
-
-### Deprecated
-
-Use enablePortraitLighting() and disablePortraitLighting().
-
-#### Replace with
-
-```kotlin
-if (enable) enablePortraitLighting() else disablePortraitLighting()
-```
----
-
-Enable\disable portrait lighting.
-
-#### Parameters
-
-androidJvm
-
-| | |
-|---|---|
-| enable | -     set true if portrait lighting is required. |

@@ -10,29 +10,3 @@ Enable noise suppression: freezes sensor noise, weaker where the scene moves. Wo
 #### Return
 
 [PipelineError.OK](../-pipeline-error/-o-k/index.md), or why the effect is not enabled.
-
-[androidJvm]\
-open fun [~~enableNoiseSuppression~~](enable-noise-suppression.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)): [Any](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html)
-
----
-
-### Deprecated
-
-Use enableNoiseSuppression() and disableNoiseSuppression().
-
-#### Replace with
-
-```kotlin
-if (enable) enableNoiseSuppression() else disableNoiseSuppression()
-```
----
-
-Enable\disable noise suppression.
-
-#### Parameters
-
-androidJvm
-
-| | |
-|---|---|
-| enable | -     set true if noise suppression is required. |

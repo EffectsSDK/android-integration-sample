@@ -14,4 +14,4 @@ androidJvm
 | | |
 |---|---|
 | deviceOrientation | -     current device orientation. See [DeviceOrientation](../-device-orientation/index.md) |
-| rotation | -     current frame rotation in degrees |
+| rotation | -     rotation applied to the frame before segmentation, in degrees |

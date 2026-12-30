@@ -2,10 +2,15 @@
 
 # TextureFrame
 
-[androidJvm]\
 class [TextureFrame](index.md)@[JvmOverloads](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html)constructor(val texture: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html), val target: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html), val width: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html), val height: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html), val texMatrix: [FloatArray](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float-array/index.html) = identity())
 
 A frame in a GL texture, for [ImagePipeline.process](../-image-pipeline/process.md).
+
+#### Throws
+
+| | |
+|---|---|
+| [IllegalArgumentException](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html) | if texMatrix does not contain 16 floats. |
 
 ## Constructors
 

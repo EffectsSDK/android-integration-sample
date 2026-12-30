@@ -1,123 +1,186 @@
 package com.effectssdk.tsvb.demo.fragment
 
-import android.graphics.Bitmap
-import android.media.MediaCodec
+import android.content.Context
+import android.content.res.Configuration
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.util.Size
 import android.view.LayoutInflater
 import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import androidx.camera.core.AspectRatio
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.core.content.ContextCompat
-import com.effectssdk.tsvb.EffectsSDK
-import com.effectssdk.tsvb.demo.R
-import com.effectssdk.tsvb.pipeline.ImagePipeline
-import com.effectssdk.tsvb.pipeline.PipelineMode
-import java.util.concurrent.Executors
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.effectssdk.tsvb.AuthStatus
+import com.effectssdk.tsvb.Camera
+import com.effectssdk.tsvb.SDKFactory
+import com.effectssdk.tsvb.pipeline.CameraPipeline
+import com.effectssdk.tsvb.pipeline.PipelineError
+import java.io.File
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
+/** Obtain CAMERA and RECORD_AUDIO permission before opening this fragment. */
+class VideoRecordFragment : Fragment() {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val button = Button(inflater.context)
+        button.text = "Start recording"
+        button.isEnabled = false
+        return button
+    }
 
-class VideoRecordFragment : BaseFragment() {
-	private var pipeline: ImagePipeline? = null
-	private var cameraProvider: ProcessCameraProvider? = null
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val button = view as Button
+        val context = requireContext().applicationContext
+        val owner = viewLifecycleOwner
 
-	private var recorder: MediaRecorder? = null
-	private var recordButton: Button? = null
-	private var isVideoRecordStarted = false
-	private var videoSurface: Surface? = null
+        // Start a new session when visible. Leaving the screen runs the finally blocks below.
+        owner.lifecycleScope.launch(Dispatchers.Default) {
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    runSession(context, button)
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    Log.e("VideoSample", "Session failed", error)
+                }
+            }
+        }
+    }
 
-	override fun onCreateView(
-		inflater: LayoutInflater,
-		container: ViewGroup?,
-		savedInstanceState: Bundle?
-	): View? {
-		val view = layoutInflater.inflate(R.layout.fragment_main, container, false)
-		recordButton = view.findViewById(R.id.record_button)
-		return view
-	}
+    private suspend fun runSession(context: Context, button: Button) {
+        val factory = SDKFactory.create(context)
+        try {
+            // Wait for the asynchronous authorization result before creating the pipeline.
+            val authorization = CompletableDeferred<AuthStatus>()
+            factory.auth("YOUR_CUSTOMER_ID") { result ->
+                authorization.complete(result.status)
+            }
+            val status = authorization.await()
+            if (status != AuthStatus.ACTIVE) {
+                Log.e("VideoSample", "Authorization failed ($status)")
+                return
+            }
 
-	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-		super.onViewCreated(view, savedInstanceState)
+            recordVideo(factory, context, button)
+        } finally {
+            factory.release()
+        }
+    }
 
-		recordButton?.setOnClickListener {
-			if (!isVideoRecordStarted) {
-				pipeline?.setOutputSurface(videoSurface)
-				recorder?.start()
-			} else {
-				recorder?.stop()
-			}
-			isVideoRecordStarted = !isVideoRecordStarted
-		}
-	}
+    // Prepare the model on a worker thread. Only the UI and CameraX binding need the main thread.
+    private suspend fun recordVideo(factory: SDKFactory, context: Context, button: Button) {
+        val pipeline = factory.createCameraPipeline(
+            context = context,
+            camera = Camera.FRONT,
+            resolution = Size(1280, 720)
+        )
+        try {
+            val blur = pipeline.enableBlurBackground(0.75f)
+            if (blur != PipelineError.OK) {
+                Log.e("VideoSample", "Cannot enable blur ($blur)")
+                return
+            }
 
-	override fun onStart() {
-		super.onStart()
-		EffectsSDK.initialize(requireContext())
-		val sdkFactory = EffectsSDK.createSDKFactory()
-		pipeline = sdkFactory.createImagePipeline(
-			requireContext(),
-			mode = PipelineMode.BLUR,
-			blurPower = 0.75f,
-		)
-		pipeline?.setOnFrameAvailableListener { bitmapFromSDK, timestamp ->
-			// process bitmap here
-		}
+            withContext(Dispatchers.Main) {
+                handleRecording(button, pipeline)
+            }
+        } finally {
+            pipeline.release()
+        }
+    }
 
-		recorder = MediaRecorder(requireContext()).apply {
-			setAudioSource(MediaRecorder.AudioSource.MIC)
-			setVideoSource(MediaRecorder.VideoSource.SURFACE)
-			setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-			setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-			setVideoEncoder(MediaRecorder.VideoEncoder.H264)
-			setAudioEncodingBitRate(16)
-			setAudioSamplingRate(44_100)
-			setVideoEncodingBitRate(6_000_000)
-			setVideoFrameRate(30)
-			setOrientationHint(270)
-			setVideoSize(720, 1280)
-			setOutputFile("Your_video_file_path")
-			videoSurface = MediaCodec.createPersistentInputSurface()
-			setInputSurface(videoSurface!!)
-			prepare()
-		}
-		val cameraProviderFuture = ProcessCameraProvider.getInstance(requireContext())
-		cameraProviderFuture.addListener({
-			cameraProvider = cameraProviderFuture.get()
-			val imageAnalyzer = ImageAnalysis.Builder()
-				.setTargetAspectRatio(AspectRatio.RATIO_16_9)
-				.setDefaultResolution(Size(1280, 720))
-				.build()
-				.also {
-					it.setAnalyzer(Executors.newSingleThreadExecutor()) { image ->
-						//Handle camera frame orientation here
-						val bitmap = image.toBitmap()
-						image.close()
-						pipeline?.process(bitmap)
-					}
-				}
+    private suspend fun handleRecording(button: Button, pipeline: CameraPipeline) {
+        var recording: Recording? = null
+        button.isEnabled = true
+        button.setOnClickListener {
+            val active = recording
+            if (active == null) {
+                try {
+                    recording = startRecording(button.context, pipeline)
+                    button.text = "Stop recording"
+                } catch (e: Exception) {
+                    Log.e("VideoSample", "Could not start recording", e)
+                }
+            } else {
+                active.stop(pipeline)
+                recording = null
+                button.text = "Start recording"
+            }
+        }
+        try {
+            awaitCancellation()
+        } finally {
+            button.setOnClickListener(null)
+            button.isEnabled = false
+            button.text = "Start recording"
+            recording?.stop(pipeline)
+        }
+    }
 
-			val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
+    @Suppress("DEPRECATION") // The context constructor requires API 31.
+    private fun startRecording(context: Context, pipeline: CameraPipeline): Recording {
+        val file = File.createTempFile("effects-", ".mp4", context.filesDir)
+        val recorder = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else MediaRecorder()
+        try {
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setOutputFile(file.absolutePath)
+            recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            recorder.setVideoEncodingBitRate(6_000_000)
+            recorder.setVideoFrameRate(30)
+            if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                recorder.setVideoSize(1280, 720)
+            } else {
+                recorder.setVideoSize(720, 1280)
+            }
+            recorder.prepare()
+            val surface = recorder.surface
+            try {
+                recorder.start()
+                pipeline.setOutputSurface(surface)
+                pipeline.startPipeline()
+                return Recording(recorder, surface, file)
+            } catch (e: Exception) {
+                surface.release()
+                throw e
+            }
+        } catch (e: Exception) {
+            recorder.release()
+            file.delete()
+            throw e
+        }
+    }
 
-			try {
-				cameraProvider?.unbindAll()
-				cameraProvider?.bindToLifecycle(viewLifecycleOwner, cameraSelector, imageAnalyzer)
-			} catch (exc: Exception) {
-				exc.printStackTrace()
-			}
-
-		}, ContextCompat.getMainExecutor(requireContext()))
-	}
-
-	override fun onStop() {
-		super.onStop()
-		cameraProvider?.unbindAll()
-		cameraProvider = null
-		pipeline?.release()
-		pipeline = null
-	}
+    private class Recording(
+        val recorder: MediaRecorder,
+        val surface: Surface,
+        val file: File,
+    ) {
+        fun stop(pipeline: CameraPipeline) {
+            pipeline.stopPipeline()
+            pipeline.setOutputSurface(null)
+            try {
+                recorder.stop()
+                Log.i("VideoSample", "Saved ${file.absolutePath}")
+            } catch (e: RuntimeException) {
+                // Stopping before the first encoded frame can leave an invalid MP4.
+                file.delete()
+                Log.e("VideoSample", "Recording failed", e)
+            } finally {
+                surface.release()
+                recorder.release()
+            }
+        }
+    }
 }

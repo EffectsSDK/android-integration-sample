@@ -1,6 +1,10 @@
 package com.effectssdk.tsvb.demo.fragment
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -8,108 +12,150 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageCapture
-import androidx.camera.core.Preview
+import androidx.camera.core.ImageProxy
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.core.content.ContextCompat
+import androidx.camera.lifecycle.awaitInstance
 import androidx.fragment.app.Fragment
-import com.effectssdk.tsvb.EffectsSDK
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.effectssdk.tsvb.AuthStatus
+import com.effectssdk.tsvb.SDKFactory
 import com.effectssdk.tsvb.pipeline.ImagePipeline
-import com.effectssdk.tsvb.pipeline.PipelineMode
-import com.effectssdk.tsvb.demo.R
-
+import com.effectssdk.tsvb.pipeline.PipelineError
 import java.util.concurrent.Executors
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
+/** Obtain CAMERA permission before opening this fragment. */
 class ImagePipelineFragment : Fragment() {
-	private lateinit var previewSurfaceView: SurfaceView
-	private var pipeline: ImagePipeline? = null
-	private var cameraProvider: ProcessCameraProvider? = null
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        return SurfaceView(inflater.context)
+    }
 
-	override fun onCreateView(
-		inflater: LayoutInflater,
-		container: ViewGroup?,
-		savedInstanceState: Bundle?
-	): View? {
-		val view = layoutInflater.inflate(R.layout.fragment_main, container, false)
-		//SurfaceView for pipeline output
-		previewSurfaceView = view.findViewById(R.id.surface_preview)
-		return view
-	}
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val preview = view as SurfaceView
+        val context = requireContext().applicationContext
+        val owner = viewLifecycleOwner
 
-	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-		super.onViewCreated(view, savedInstanceState)
-		previewSurfaceView.holder.addCallback(holderCallback)
-	}
+        // Start a new session when visible. Leaving the screen runs the finally blocks below.
+        owner.lifecycleScope.launch(Dispatchers.Default) {
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    runSession(context, preview)
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    Log.e("ImageSample", "Session failed", error)
+                }
+            }
+        }
+    }
 
-	override fun onStart() {
-		super.onStart()
+    private suspend fun runSession(context: Context, preview: SurfaceView) {
+        val factory = SDKFactory.create(context)
+        try {
+            // Wait for the asynchronous authorization result before creating the pipeline.
+            val authorization = CompletableDeferred<AuthStatus>()
+            factory.auth("YOUR_CUSTOMER_ID") { result ->
+                authorization.complete(result.status)
+            }
+            val status = authorization.await()
+            if (status != AuthStatus.ACTIVE) {
+                Log.e("ImageSample", "Authorization failed ($status)")
+                return
+            }
 
-		//Create pipeline for background blur
-		val sdkFactory = EffectsSDK.createSDKFactory()
-		pipeline = sdkFactory.createImagePipeline(
-			requireContext(),
-			mode = PipelineMode.BLUR,
-			blurPower = 0.75f
-		)
+            processCameraFrames(factory, context, preview)
+        } finally {
+            factory.release()
+        }
+    }
 
-		//Get sdk output as bitmap
-		pipeline?.setOnFrameAvailableListener { bitmapFromSDK ->
-			//Do something with bitmap
-			//Can be displayed by imageView
-		}
+    // Prepare the model on a worker thread. Only the UI and CameraX binding need the main thread.
+    private suspend fun processCameraFrames(factory: SDKFactory, context: Context, preview: SurfaceView) {
+        val pipeline = factory.createImagePipeline(context)
+        try {
+            val blur = pipeline.enableBlurBackground(0.75f)
+            if (blur != PipelineError.OK) {
+                Log.e("ImageSample", "Cannot enable blur ($blur)")
+                return
+            }
 
-		val cameraProviderFuture = ProcessCameraProvider.getInstance(requireContext())
-		cameraProviderFuture.addListener({
-			cameraProvider = cameraProviderFuture.get()
-			val preview = Preview.Builder()
-				.build()
-			val imageCapture = ImageCapture.Builder()
-				.build()
-			val imageAnalyzer = ImageAnalysis.Builder()
-				.build()
-				.also {
-					it.setAnalyzer(Executors.newSingleThreadExecutor()) { image ->
-						//Handle camera frame orientation here
-						val bitmap = image.toBitmap()
-						image.close()
-						pipeline?.process(bitmap)
-					}
-				}
+            // Optional CPU output. Remove this listener if you only need the preview.
+            pipeline.setOnFrameAvailableListener { bitmap, timestampUs ->
+                Log.v("ImageSample", "Frame ${bitmap.width}x${bitmap.height} at $timestampUs us")
+            }
 
-			val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
+            withContext(Dispatchers.Main) {
+                showPreview(preview, pipeline)
+            }
+        } finally {
+            pipeline.release()
+        }
+    }
 
-			try {
-				cameraProvider?.unbindAll()
-				cameraProvider?.bindToLifecycle(viewLifecycleOwner, cameraSelector, preview, imageCapture, imageAnalyzer)
-			} catch (exc: Exception) {
-				exc.printStackTrace()
-			}
+    private suspend fun showPreview(preview: SurfaceView, pipeline: ImagePipeline) {
+        val holder = preview.holder
+        val callback = object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                pipeline.setOutputSurface(holder.surface)
+            }
 
-		}, ContextCompat.getMainExecutor(requireContext()))
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
 
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                pipeline.setOutputSurface(null)
+            }
+        }
 
-	}
+        holder.addCallback(callback)
+        try {
+            // The surface may already exist when authorization finishes.
+            if (holder.surface.isValid) pipeline.setOutputSurface(holder.surface)
+            streamCameraFrames(pipeline)
+        } finally {
+            holder.removeCallback(callback)
+            pipeline.setOutputSurface(null)
+        }
+    }
 
-	override fun onStop() {
-		super.onStop()
-		cameraProvider?.unbindAll()
-		cameraProvider = null
-		pipeline?.release()
-		pipeline = null
-	}
+    private suspend fun streamCameraFrames(pipeline: ImagePipeline) {
+        val provider = ProcessCameraProvider.awaitInstance(requireContext())
+        val analysis = ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .build()
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            analysis.setAnalyzer(executor) { image ->
+                try {
+                    val frame = uprightBitmap(image)
+                    // CameraX timestamps are in nanoseconds. The SDK expects microseconds.
+                    val timestampUs = image.imageInfo.timestamp / 1_000L
+                    pipeline.process(frame, timestampUs)
+                } finally {
+                    image.close()
+                }
+            }
+            provider.bindToLifecycle(viewLifecycleOwner, CameraSelector.DEFAULT_FRONT_CAMERA, analysis)
+            awaitCancellation()
+        } finally {
+            analysis.clearAnalyzer()
+            provider.unbind(analysis)
+            executor.shutdown()
+        }
+    }
 
-	private val holderCallback = object : SurfaceHolder.Callback {
-		override fun surfaceCreated(holder: SurfaceHolder) {
-			//set preview surface
-			pipeline?.setOutputSurface(holder.surface)
-		}
+    private fun uprightBitmap(image: ImageProxy): Bitmap {
+        val bitmap = image.toBitmap()
+        val rotation = image.imageInfo.rotationDegrees
+        if (rotation == 0) return bitmap
 
-		override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-
-		}
-
-		override fun surfaceDestroyed(holder: SurfaceHolder) {
-			pipeline?.setOutputSurface(null)
-		}
-	}
+        val matrix = Matrix()
+        matrix.setRotate(rotation.toFloat())
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
 }

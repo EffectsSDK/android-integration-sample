@@ -3,4 +3,4 @@
 # autoMode
 
 [androidJvm]\
-val [autoMode](auto-mode.md): [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html) = true
+val [autoMode](auto-mode.md): [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)

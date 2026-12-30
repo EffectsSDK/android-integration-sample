@@ -9,5 +9,5 @@
 
 | Name | Summary |
 |---|---|
-| [name](index.md#-372974862%2FProperties%2F1151289774) | [androidJvm]<br>val [name](index.md#-372974862%2FProperties%2F1151289774): [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
-| [ordinal](index.md#-739389684%2FProperties%2F1151289774) | [androidJvm]<br>val [ordinal](index.md#-739389684%2FProperties%2F1151289774): [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |
+| `name` | [androidJvm]<br>val `name`: [String](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html) |
+| `ordinal` | [androidJvm]<br>val `ordinal`: [Int](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html) |

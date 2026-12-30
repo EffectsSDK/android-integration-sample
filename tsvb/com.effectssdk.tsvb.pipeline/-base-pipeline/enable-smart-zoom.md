@@ -10,29 +10,3 @@ Enable smart zoom: the frame is cropped around the face, so that the face fills 
 #### Return
 
 [PipelineError.OK](../-pipeline-error/-o-k/index.md), or why the effect is not enabled.
-
-[androidJvm]\
-open fun [~~enableSmartZoom~~](enable-smart-zoom.md)(enable: [Boolean](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html)): [Any](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html)
-
----
-
-### Deprecated
-
-Use enableSmartZoom() and disableSmartZoom().
-
-#### Replace with
-
-```kotlin
-if (enable) enableSmartZoom() else disableSmartZoom()
-```
----
-
-Enable\disable smart zoom.
-
-#### Parameters
-
-androidJvm
-
-| | |
-|---|---|
-| enable | -     set true if smart zoom is required. |
